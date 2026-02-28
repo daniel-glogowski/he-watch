@@ -1,0 +1,7 @@
+# Font Directory
+
+Download NotoSerifHebrew-Regular.ttf from:
+https://fonts.google.com/noto/specimen/Noto+Serif+Hebrew
+
+Or via wget:
+wget -O NotoSerifHebrew-Regular.ttf "https://github.com/notofonts/hebrew/raw/main/fonts/NotoSerifHebrew/unhinted/ttf/NotoSerifHebrew-Regular.ttf"

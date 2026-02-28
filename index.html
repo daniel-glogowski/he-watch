@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>שעון עברי</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Hebrew:wght@400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Noto Serif Hebrew', serif;
+            background-color: #f5f2eb;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-blend-mode: soft-light;
+            border: 6px solid black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #clock {
+            padding: 0 25%;
+            font-size: clamp(1.5rem, 5vw, 4rem);
+            line-height: 1.5;
+            text-align: center;
+            direction: rtl;
+            color: #1a1a1a;
+            transition: opacity 0.5s ease-in-out;
+        }
+
+        #clock.fade-out {
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="clock"></div>
+
+    <script>
+        // Hours (feminine form, 1-12)
+        const HOURS = {
+            1: 'אַחַת',
+            2: 'שְׁתַּיִם',
+            3: 'שָׁלוֹשׁ',
+            4: 'אַרְבַּע',
+            5: 'חָמֵשׁ',
+            6: 'שֵׁשׁ',
+            7: 'שֶׁבַע',
+            8: 'שְׁמוֹנֶה',
+            9: 'תֵּשַׁע',
+            10: 'עֶשֶׂר',
+            11: 'אַחַת עֶשְׂרֵה',
+            12: 'שְׁתֵּים עֶשְׂרֵה'
+        };
+
+        // "To" hours (with lamed prefix)
+        const TO_HOURS = {
+            1: 'לְאַחַת',
+            2: 'לִשְׁתַּיִם',
+            3: 'לְשָׁלוֹשׁ',
+            4: 'לְאַרְבַּע',
+            5: 'לְחָמֵשׁ',
+            6: 'לְשֵׁשׁ',
+            7: 'לְשֶׁבַע',
+            8: 'לִשְׁמוֹנֶה',
+            9: 'לְתֵשַׁע',
+            10: 'לְעֶשֶׂר',
+            11: 'לְאַחַת עֶשְׂרֵה',
+            12: 'לִשְׁתֵּים עֶשְׂרֵה'
+        };
+
+        // Minute units (1-9) for compound numbers
+        const MINUTE_UNITS = {
+            1: 'אַחַת',
+            2: 'שְׁתַּיִם',
+            3: 'שָׁלוֹשׁ',
+            4: 'אַרְבַּע',
+            5: 'חָמֵשׁ',
+            6: 'שֵׁשׁ',
+            7: 'שֶׁבַע',
+            8: 'שְׁמוֹנֶה',
+            9: 'תֵּשַׁע'
+        };
+
+        // Time of day phrases
+        const TIME_OF_DAY = {
+            night: 'בַּלַּיְלָה',
+            earlyMorning: 'לִפְנוֹת בּוֹקֶר',
+            morning: 'בַּבֹּקֶר',
+            afternoon: 'אַחַר הַצָּהֳרַיִם',
+            evening: 'בָּעֶרֶב'
+        };
+
+        // Get time of day based on 24h hour
+        function getTimeOfDay(hour24, minute) {
+            if (hour24 === 0 && minute === 0) return ''; // midnight
+            if (hour24 === 12 && minute === 0) return ''; // noon
+
+            if (hour24 >= 0 && hour24 < 5) return TIME_OF_DAY.night;
+            if (hour24 === 5) return TIME_OF_DAY.earlyMorning;
+            if (hour24 >= 6 && hour24 < 12) return TIME_OF_DAY.morning;
+            if (hour24 >= 12 && hour24 < 17) return TIME_OF_DAY.afternoon;
+            if (hour24 >= 17 && hour24 < 21) return TIME_OF_DAY.evening;
+            return TIME_OF_DAY.night; // 21-23
+        }
+
+        // Convert 24h to 12h
+        function getHour12(hour24) {
+            if (hour24 === 0) return 12;
+            if (hour24 > 12) return hour24 - 12;
+            return hour24;
+        }
+
+        // Check if this minute uses "to" form
+        function isToForm(minute) {
+            return [35, 40, 45, 50, 55, 59].includes(minute);
+        }
+
+        // Format minutes for forward counting
+        function formatMinutes(minute) {
+            if (minute === 0) return '';
+            if (minute === 1) return 'וְדַקָּה';
+            if (minute === 2) return 'וּשְׁתֵּי דַּקּוֹת';
+            if (minute === 3) return 'וְשָׁלוֹשׁ דַּקּוֹת';
+            if (minute === 4) return 'וְאַרְבַּע דַּקּוֹת';
+            if (minute === 5) return 'וַחֲמִשָּׁה';
+            if (minute === 6) return 'וְשֵׁשׁ דַּקּוֹת';
+            if (minute === 7) return 'וְשֶׁבַע דַּקּוֹת';
+            if (minute === 8) return 'וּשְׁמוֹנֶה דַּקּוֹת';
+            if (minute === 9) return 'וְתֵשַׁע דַּקּוֹת';
+            if (minute === 10) return 'וַעֲשָׂרָה';
+            if (minute === 11) return 'וְאַחַת עֶשְׂרֵה דַּקּוֹת';
+            if (minute === 12) return 'וּשְׁתֵּים עֶשְׂרֵה דַּקּוֹת';
+            if (minute === 13) return 'וּשְׁלוֹשׁ עֶשְׂרֵה דַּקּוֹת';
+            if (minute === 14) return 'וְאַרְבַּע עֶשְׂרֵה דַּקּוֹת';
+            if (minute === 15) return 'וָרֶבַע';
+            if (minute === 16) return 'וְשֵׁשׁ עֶשְׂרֵה דַּקּוֹת';
+            if (minute === 17) return 'וּשְׁבַע עֶשְׂרֵה דַּקּוֹת';
+            if (minute === 18) return 'וּשְׁמוֹנֶה עֶשְׂרֵה דַּקּוֹת';
+            if (minute === 19) return 'וְתִשְׁעָה עֶשְׂרֵה דַּקּוֹת';
+            if (minute === 20) return 'וְעֶשְׂרִים';
+            if (minute === 30) return 'וָחֵצִי';
+
+            // 21-29: עֶשְׂרִים וְ[unit]
+            if (minute >= 21 && minute <= 29) {
+                const unit = minute - 20;
+                return 'עֶשְׂרִים וְ' + MINUTE_UNITS[unit];
+            }
+
+            // 31-34, 36-39: שְׁלוֹשׁים וְ[unit]
+            if (minute >= 31 && minute <= 34 || minute >= 36 && minute <= 39) {
+                const unit = minute - 30;
+                return 'שְׁלוֹשׁים וְ' + MINUTE_UNITS[unit];
+            }
+
+            // 41-44, 46-49: אַרְבָּעִים וְ[unit]
+            if (minute >= 41 && minute <= 44 || minute >= 46 && minute <= 49) {
+                const unit = minute - 40;
+                return 'אַרְבָּעִים וְ' + MINUTE_UNITS[unit];
+            }
+
+            // 51-54, 56-58: חֲמִשִּׁים וְ[unit]
+            if (minute >= 51 && minute <= 54 || minute >= 56 && minute <= 58) {
+                const unit = minute - 50;
+                return 'חֲמִשִּׁים וְ' + MINUTE_UNITS[unit];
+            }
+
+            return '';
+        }
+
+        // Get "to" form phrase for the given minute
+        function getToPhrase(minute) {
+            switch (minute) {
+                case 35: return 'עֶשְׂרִים וַחֲמִשָּׁה';
+                case 40: return 'עֶשְׂרִים';
+                case 45: return 'רֶבַע';
+                case 50: return 'עֲשָׂרָה';
+                case 55: return 'חֲמִשָּׁה';
+                case 59: return 'דַּקָּה';
+                default: return '';
+            }
+        }
+
+        // Get the full time string
+        function getTimeString(hour24, minute) {
+            // Special case: midnight
+            if (hour24 === 0 && minute === 0) {
+                return 'חֲצוֹת';
+            }
+
+            // Special case: noon
+            if (hour24 === 12 && minute === 0) {
+                return 'צָהֳרַיִם';
+            }
+
+            const timeOfDay = getTimeOfDay(hour24, minute);
+            const hour12 = getHour12(hour24);
+
+            // "To" form
+            if (isToForm(minute)) {
+                const nextHour = hour12 === 12 ? 1 : hour12 + 1;
+                const toPhrase = getToPhrase(minute);
+                const nextHourWord = TO_HOURS[nextHour];
+
+                return toPhrase + ' ' + nextHourWord + ' ' + timeOfDay;
+            }
+
+            // Forward form
+            const hourWord = HOURS[hour12];
+            const minutePhrase = formatMinutes(minute);
+
+            if (minutePhrase) {
+                return hourWord + ' ' + minutePhrase + ' ' + timeOfDay;
+            } else {
+                return hourWord + ' ' + timeOfDay;
+            }
+        }
+
+        // DOM elements
+        const clockEl = document.getElementById('clock');
+        let lastMinute = -1;
+
+        // Update the clock display
+        function updateClock() {
+            const now = new Date();
+            const hour24 = now.getHours();
+            const minute = now.getMinutes();
+
+            // Only update if minute changed
+            if (minute === lastMinute) return;
+            lastMinute = minute;
+
+            const timeString = getTimeString(hour24, minute);
+
+            // Fade out, update, fade in
+            clockEl.classList.add('fade-out');
+            setTimeout(() => {
+                clockEl.textContent = timeString;
+                clockEl.classList.remove('fade-out');
+            }, 500);
+        }
+
+        // Initial display (no fade)
+        function initClock() {
+            const now = new Date();
+            const hour24 = now.getHours();
+            const minute = now.getMinutes();
+            lastMinute = minute;
+            clockEl.textContent = getTimeString(hour24, minute);
+        }
+
+        // Start the clock
+        initClock();
+        setInterval(updateClock, 1000);
+    </script>
+</body>
+</html>

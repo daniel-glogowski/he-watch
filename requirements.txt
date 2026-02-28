@@ -1,0 +1,16 @@
+# Hebrew Clock E-Ink Display Dependencies
+
+# Image rendering
+Pillow>=9.0.0
+
+# RTL text support
+python-bidi>=0.4.2
+arabic-reshaper>=3.0.0
+
+# Hardware interfaces (Jetson Nano)
+# Note: Jetson.GPIO should be installed from NVIDIA's package
+# pip install Jetson.GPIO (requires running on Jetson hardware)
+spidev>=3.5
+
+# For testing on non-Jetson systems, use RPi.GPIO as fallback
+# RPi.GPIO>=0.7.0
