@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Hebrew Clock for e-ink display. Displays the current time in Hebrew with proper nikkud (vowel marks) on a 7.5" HINK-E075A07-A0 e-ink display (880x528, SSD1677 driver) connected to a Jetson Nano.
+Hebrew Clock for e-ink display. Displays the current time in Hebrew with proper nikkud (vowel marks) on a 7.5" HINK-E075A07-A0 e-ink display (880x528, SSD1677 driver) connected to a Jetson Orin Nano via Waveshare e-Paper Driver HAT.
 
 ## Commands
 
 ```bash
-# Run on actual hardware (Jetson Nano)
+# Run on actual hardware (Jetson Orin Nano)
 python main.py
 
 # Run in mock mode (testing without hardware)
@@ -29,7 +29,7 @@ python display_renderer.py
 
 The codebase has two implementations of the Hebrew clock:
 - **`index.html`**: Original web version (JavaScript) - for reference
-- **Python modules**: E-ink display version for Jetson Nano
+- **Python modules**: E-ink display version for Jetson Orin Nano
 
 ### Python Module Flow
 

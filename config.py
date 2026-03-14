@@ -1,15 +1,15 @@
-"""Configuration for Hebrew Clock E-Ink Display on Jetson Nano."""
+"""Configuration for Hebrew Clock E-Ink Display on Jetson Orin Nano."""
 
 # Display specifications
 DISPLAY_WIDTH = 880
 DISPLAY_HEIGHT = 528
 
-# Jetson Nano GPIO pin assignments (BCM numbering)
-# Using physical pin numbers from 40-pin header
+# Waveshare e-Paper Driver HAT GPIO pin assignments (BCM numbering)
+# These match the HAT's fixed wiring when plugged into the 40-pin header
 PIN_DC = 25      # Pin 22 - Data/Command
-PIN_RST = 24     # Pin 18 - Reset
-PIN_BUSY = 23    # Pin 16 - Busy
-PIN_CS = 8       # SPI1_CS0 (Pin 24)
+PIN_RST = 17     # Pin 11 - Reset
+PIN_BUSY = 24    # Pin 18 - Busy (input)
+PIN_CS = 8       # Pin 24 - SPI CE0 Chip Select
 
 # SPI configuration
 SPI_BUS = 0

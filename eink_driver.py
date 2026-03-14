@@ -1,7 +1,7 @@
-"""SSD1677 E-Ink Display Driver for Jetson Nano.
+"""SSD1677 E-Ink Display Driver for Jetson Orin Nano.
 
 Supports HINK-E075A07-A0 (880x528, Black/White/Red, using B/W only).
-Based on Waveshare e-Paper library patterns.
+Designed for use with Waveshare e-Paper Driver HAT.
 """
 
 import time
